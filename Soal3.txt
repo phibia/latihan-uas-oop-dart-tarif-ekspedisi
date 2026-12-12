@@ -1,0 +1,247 @@
+========================================================================
+
+SOAL UJIAN AKHIR SEMESTER (UAS) — TINGKAT LANJUT / KOMPREHENSIF
+
+Pemrograman Berorientasi Objek (OOP) — Bahasa Dart
+
+Studi Kasus: Sistem Manajemen Armada & Reservasi Logistik Ekspedisi Nusantara
+
+========================================================================
+
+
+
+LATAR BELAKANG MASALAH & SKENARIO UAS
+
+PT Ekspedisi Nusantara mengelola armada pengiriman barang lintas pulau yang terbagi ke dalam 4 Pos/Wilayah operasional utama: Wilayah A, Wilayah B, Wilayah C, dan Wilayah D.
+
+Sebagai pengembang sistem, Anda ditugaskan merancang aplikasi konsol berbasis OOP Dart untuk mencatat unit armada yang disewa/beroperasi (Truk Kargo & Kapal Kargo), menghitung total tarif pengiriman menggunakan aturan bisnis bertingkat (biaya dasar, biaya ekstra beban/jarak, serta diskon kontrak panjang), dan menyajikan rekapitulasi omzet harian setiap wilayah.
+
+
+
+Program WAJIB menggunakan arsitektur 5 file terpisah, validasi keamanan PIN dengan perulangan while, fungsi lokal modular (menumasukpin, menuutama, menukeluar_selesai), serta struktur koleksi 4 List per wilayah (daftarwilayahA s.d. daftarwilayahD).
+
+
+
+------------------------------------------------------------------------
+
+BAGIAN 1 — ARSITEKTUR MODULAR 5 FILE PROYEK
+
+------------------------------------------------------------------------
+
+Susun direktori proyek Dart Anda menjadi tepat 5 file dengan tanggung jawab sebagai berikut:
+
+
+
+1. armada.dart (Kelas Induk / Superclass)
+
+   Mendefinisikan atribut umum armada (kodearmada, namaarmada, tarifperhari, jumlahunit) dan method cetakarmada().
+
+
+
+2. tarif_ekspedisi.dart (Mixin Perhitungan Bisnis)
+
+   Menyediakan rumus hitungtotaltarif(...) dengan kalkulasi biaya dasar, surcharge kelebihan muatan/unit, dan diskon durasi.
+
+
+
+3. truk_kargo.dart (Kelas Anak 1 / Subclass)
+
+   extends Armada with TarifEkspedisi; mengenkapsulasi atribut private _kapasitaston dan meng-override cetakarmada().
+
+
+
+4. kapal_kargo.dart (Kelas Anak 2 / Subclass)
+
+   extends Armada with TarifEkspedisi; mengenkapsulasi atribut private _rutepelayaran dan meng-override cetakarmada().
+
+
+
+5. main.dart (Program Utama / Controller)
+
+   Mengelola PIN (999), 4 List wilayah (A–D), fungsi lokal (menumasukpin, menuutama, menukeluar_selesai), dan menu interaktif 1–5.
+
+
+
+------------------------------------------------------------------------
+
+BAGIAN 2 — SPESIFIKASI CLASS, MIXIN TARIF BERTINGKAT, & PILAR OOP
+
+------------------------------------------------------------------------
+
+
+
+A. Kelas Induk — Armada (armada.dart)
+
+   - Atribut Publik: kodearmada (String?), namaarmada (String?), tarifperhari (double?), dan jumlahunit (int?).
+
+   - Constructor: Gunakan named parameter constructor ({this.kodearmada, this.namaarmada, this.tarifperhari, this.jumlahunit}) agar fleksibel saat instansiasi.
+
+   - Method Induk: void cetakarmada() untuk mencetak informasi standar armada ke konsol.
+
+
+
+B. Mixin Perhitungan Tarif Bertingkat — TarifEkspedisi (tarif_ekspedisi.dart)
+
+   - Signature Method: double hitungtotaltarif(double tarif, int hari, int unit)
+
+   - Tahap 1 (Biaya Dasar):
+
+     Biaya Dasar = tarif * hari * unit.
+
+   - Tahap 2 (Biaya Ekstra Armada / Surcharge):
+
+     Jika jumlah unit > 2 (unit > 2), tambahkan biaya operasional ekstra sebesar Rp 100.000 per hari untuk setiap unit kelebihan:
+
+     (unit - 2) * 100000 * hari.
+
+   - Tahap 3 (Diskon Kontrak Panjang):
+
+     Jika lama sewa/operasi > 5 hari (hari > 5), berikan potongan diskon kontrak sebesar 10% dari total sementara:
+
+     total = total * 0.9.
+
+   - Nilai Kembalian: Kembalikan (return) nilai akhir total biaya dalam tipe double.
+
+
+
+   Tabel Skenario Uji Validasi Mixin:
+
+   1) Normal (<=2 unit, <=5 hari)
+
+      Input  : tarif=500.000, hari=2, unit=2
+
+      Rumus  : 500.000 x 2 x 2 (tanpa ekstra/diskon)
+
+      Output : Rp 2.000.000
+
+
+
+   2) Ekstra Unit (>2 unit)
+
+      Input  : tarif=500.000, hari=2, unit=4
+
+      Rumus  : Dasar 4.000.000 + Ekstra (2 x 100rb x 2)
+
+      Output : Rp 4.400.000
+
+
+
+   3) Ekstra Unit + Diskon (>5 hari)
+
+      Input  : tarif=500.000, hari=6, unit=3
+
+      Rumus  : (Dasar 9.000.000 + Ekstra 600.000) x 90%
+
+      Output : Rp 8.640.000
+
+
+
+C. Kelas Anak 1 — TrukKargo (truk_kargo.dart)
+
+   - Deklarasi Class: class TrukKargo extends Armada with TarifEkspedisi
+
+   - Encapsulation: Atribut private int? _kapasitaston dengan getter getkapasitaston dan setter setkapasitaston (wajib _kapasitaston = inputkapasitas).
+
+   - Constructor: Meneruskan super.kodearmada, super.namaarmada, super.tarifperhari, super.jumlahunit serta menerima parameter int? kapasitaston.
+
+   - Polymorphism: @override void cetakarmada() memanggil hitungtotaltarif(tarifperhari ?? 0, 2, jumlahunit ?? 0) untuk simulasi 2 hari, lalu mencetak: Kode, Nama Armada [Truk Kargo], Tarif/Hari, Unit, Kapasitas (Ton), dan Total Simulasi 2 Hari.
+
+
+
+D. Kelas Anak 2 — KapalKargo (kapal_kargo.dart)
+
+   - Deklarasi Class: class KapalKargo extends Armada with TarifEkspedisi
+
+   - Encapsulation: Atribut private String? _rutepelayaran dengan getter getrutepelayaran dan setter setrutepelayaran (wajib _rutepelayaran = inputrute).
+
+   - Constructor: Meneruskan super.kodearmada, super.namaarmada, super.tarifperhari, super.jumlahunit serta menerima parameter String? rutepelayaran.
+
+   - Polymorphism: @override void cetakarmada() memanggil hitungtotaltarif(tarifperhari ?? 0, 2, jumlahunit ?? 0) untuk simulasi 2 hari, lalu mencetak: Kode, Nama Armada [Kapal Kargo], Tarif/Hari, Unit, Rute Pelayaran, dan Total Simulasi 2 Hari.
+
+
+
+------------------------------------------------------------------------
+
+BAGIAN 3 — ARSITEKTUR & ALUR PROGRAM UTAMA (main.dart)
+
+------------------------------------------------------------------------
+
+- Koleksi Data 4 Wilayah:
+
+  Siapkan 4 List bertipe kelas induk:
+
+  List<Armada> daftarwilayahA = [], daftarwilayahB = [], daftarwilayahC = [], daftarwilayahD = [].
+
+- Struktur Fungsi Lokal:
+
+  Gunakan variabel var pin = 999; dan var sistemjalan = false; serta tiga fungsi lokal di dalam main():
+
+  1) void menukeluar_selesai()
+
+  2) void menuutama()
+
+  3) void menumasukpin()
+
+- Kontrol Perulangan Utama:
+
+  Di bagian akhir main(), jalankan:
+
+  while(sistemjalan == false) { menumasukpin(); }
+
+  diikuti:
+
+  while(sistemjalan == true) { menuutama(); }
+
+
+
+Rincian 5 Opsi Menu Utama & Sub-Menu Cabang (A / B / C / D):
+
+
+
+1. Tambah Data Armada (Sub-Menu Wilayah A/B/C/D)
+
+   Meminta pilihan wilayah (A/B/C/D) menggunakan .toUpperCase() dan validasi if-else. Setelah input kodearmada, namaarmada, tarifperhari, jumlahunit, petugas memilih jenis armada (1. Truk Kargo / 2. Kapal Kargo) dan menginput atribut khususnya sebelum ditambahkan ke list wilayah terpilih.
+
+
+
+2. Lihat Kondisi Armada & Rekap Omzet (Sub-Menu Wilayah A/B/C/D)
+
+   Meminta pilihan wilayah (A/B/C/D). Jika list kosong, tampilkan peringatan bahwa armada belum tersimpan. Jika ada data, gunakan perulangan for untuk memanggil cetakarmada() pada tiap objek sekaligus mengakumulasikan (tarifperhari ?? 0) * (jumlahunit ?? 0) guna menampilkan Total Omzet Harian Wilayah tersebut.
+
+
+
+3. Cek Simulasi Tarif Ekspedisi (Kalkulator Mixin)
+
+   Meminta pilihan jenis armada (1. Truk Kargo / 2. Kapal Kargo), input tarifperhari, lama operasi (hari), dan jumlahunit, lalu membuat objek sementara untuk memanggil method mixin hitungtotaltarif(...) dan menampilkan rincian estimasi biaya pengiriman.
+
+
+
+4. Hapus Data Armada (Sub-Menu Wilayah A/B/C/D)
+
+   Meminta pilihan wilayah (A/B/C/D), menampilkan seluruh armada aktif pada wilayah tersebut beserta nomor urutnya, meminta input kodearmada yang akan dihapus, memeriksa keberadaan data menggunakan .any(...), dan menghapusnya dengan .removeWhere(...).
+
+
+
+5. Keluar Program
+
+   Memanggil fungsi lokal menukeluar_selesai() yang mengeksekusi exit(0).
+
+
+
+------------------------------------------------------------------------
+
+BAGIAN 4 — RUBRIK PENILAIAN & BOBOT KELULUSAN UAS
+
+------------------------------------------------------------------------
+
+- Arsitektur 5 File & Superclass (15%)   : Pemisahan 5 file berjalan tanpa circular import; kelas induk Armada memiliki atribut & constructor lengkap.
+
+- Logika Mixin Tarif Bertingkat (25%)  : Rumus biaya dasar, surcharge unit > 2, dan diskon durasi > 5 hari menghasilkan angka 100% akurat sesuai tabel uji.
+
+- Encapsulation & Polymorphism (25%)   : Atribut private (_kapasitaston, _rutepelayaran) terproteksi getter/setter, dan @override cetakarmada() berjalan dinamis.
+
+- Kontrol Alur & 4 List Wilayah (25%)  : Validasi PIN while, fungsi lokal modular, CRUD pada daftarwilayahA–D, dan rekap omzet harian berjalan mulus.
+
+- Kualitas Kode & Eksekusi (10%)       : Penamaan variabel konsisten, bebas syntax/runtime error saat dijalankan dengan dart run main.dart.
+
+========================================================================
